@@ -999,7 +999,7 @@ export function App() {
         />
       )}
       <SiteFooter meta={meta} />
-      <SiteNotice meta={meta} />
+      <SiteNotice />
     </div>
   );
 }

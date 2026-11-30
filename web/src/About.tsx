@@ -32,7 +32,7 @@ function Sources({ meta }: { meta: Meta | null }) {
         <li><strong>ChEMBL:</strong> bioactivity records, drug mechanisms and data derived from ChEMBL are shared under <strong>CC BY-SA 3.0</strong>.</li>
         <li><strong>ClinicalTrials.gov:</strong> trial records reflect the retrieval date below. Their inclusion does not imply endorsement by the U.S. National Library of Medicine.</li>
         <li><strong>PubChem:</strong> reuse terms depend on the depositor. Check the original assay record for the screening data you use.</li>
-        <li><strong>Mycobrowser:</strong> the source does not state a licence for the gene annotations used here. The citation below identifies that work; it does not grant permission to reuse it.</li>
+        <li><strong>Mycobrowser:</strong> please cite Mycobrowser directly.</li>
       </ul>
       {meta ? (
         <table className="about-table">
@@ -135,12 +135,12 @@ function dismissed(): boolean {
 }
 
 /** Information, not a consent gate: the site behaves the same either way. */
-export function SiteNotice({ meta }: { meta: Meta | null }) {
+export function SiteNotice() {
   const [hidden, setHidden] = useState(dismissed);
   if (hidden) return null;
   return (
     <div className="sitenotice" role="note">
-      <span>Questions you submit are sent to {questionDestination(meta)}. Anonymous questions may require a Cloudflare check. ORCID sign-in uses cookies to keep you signed in.</span>
+      <span>Questions you submit are sent to LLM services.</span>
       <Link to="/about/privacy">Privacy &amp; cookies</Link>
       <button type="button" className="iconbtn" onClick={() => { try { localStorage.setItem(NOTICE_KEY, "1"); } catch { /* blocked: it just comes back */ } setHidden(true); }}>Dismiss</button>
     </div>

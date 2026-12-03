@@ -586,7 +586,36 @@ def test_meta_says_who_runs_the_site_and_keeps_only_real_links(
         "contact": "atlas@example.org",
         "footer_links": [{"label": "Site policies", "url": "https://example.org/p"}],
         "llm": {"provider": "anthropic", "label": "Anthropic", "model": "claude-haiku-5-5"},
+        "analytics": None,
     }
+
+
+def test_meta_names_the_visit_counter_the_deployer_set(
+    asking: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("ATLAS_UMAMI_SRC", "https://stats.example.org/script.js")
+    monkeypatch.setenv("ATLAS_UMAMI_WEBSITE_ID", "site-1")
+    assert asking.get("/meta").json()["site"]["analytics"] == {
+        "src": "https://stats.example.org/script.js",
+        "website_id": "site-1",
+    }
+
+
+@pytest.mark.parametrize(
+    ("src", "website_id"),
+    [
+        ("https://stats.example.org/script.js", ""),
+        ("", "site-1"),
+        ("javascript:alert(1)", "site-1"),
+        ("http://stats.example.org/script.js", "site-1"),
+    ],
+)
+def test_a_half_configured_visit_counter_is_off(
+    asking: TestClient, monkeypatch: pytest.MonkeyPatch, src: str, website_id: str
+) -> None:
+    monkeypatch.setenv("ATLAS_UMAMI_SRC", src)
+    monkeypatch.setenv("ATLAS_UMAMI_WEBSITE_ID", website_id)
+    assert asking.get("/meta").json()["site"]["analytics"] is None
 
 
 def test_malformed_footer_links_are_none_not_an_error(

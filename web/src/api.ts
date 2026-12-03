@@ -742,6 +742,8 @@ export interface Meta {
     footer_links: { label: string; url: string }[];
     /** Where /ask sends a question; null when the deployer's model settings are incomplete. */
     llm: { provider: string; label: string; model: string } | null;
+    /** The deployer's Umami visit counter; null when visits are not counted. */
+    analytics: { src: string; website_id: string } | null;
   };
 }
 

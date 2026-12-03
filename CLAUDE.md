@@ -529,8 +529,10 @@ cannot trust its locks), so a redeploy resets the counts.
 
 The site owes its visitors three pages (`/about/sources`, `/about/privacy`,
 `/about/terms`) and a notice, **not a consent banner**: the only cookies are
-strictly necessary. Adding analytics or any non-essential cookie changes that,
-and the privacy page with it. The typeface is self-hosted (`@fontsource/inter`):
+strictly necessary. Visits are counted only where the deployer sets
+`ATLAS_UMAMI_SRC` and `ATLAS_UMAMI_WEBSITE_ID`: Umami sets no cookie, and the
+privacy page and notice say so when it is on. A cookie-setting tracker, or any
+non-essential cookie, changes that, and the privacy page with it. The typeface is self-hosted (`@fontsource/inter`):
 a font link to Google would send every visitor's IP there.
 
 ## Querying it

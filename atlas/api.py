@@ -244,6 +244,13 @@ class LLM(BaseModel):
     model: str
 
 
+class Analytics(BaseModel):
+    """An Umami visit counter: its tracker script and the id Umami gave this site."""
+
+    src: str
+    website_id: str
+
+
 class Site(BaseModel):
     """Who runs this instance: set per deployment, so the image names nobody."""
 
@@ -252,6 +259,8 @@ class Site(BaseModel):
     footer_links: list[FooterLink]
     # None when the deployer's model settings are incomplete: /ask is off then.
     llm: LLM | None
+    # None unless the deployer set both halves: no visit is counted by default.
+    analytics: Analytics | None
 
 
 def _site() -> Site:
@@ -272,7 +281,16 @@ def _site() -> Site:
         contact=os.environ.get("ATLAS_CONTACT") or None,
         footer_links=links,
         llm=_llm(),
+        analytics=_analytics(),
     )
+
+
+def _analytics() -> Analytics | None:
+    src = os.environ.get("ATLAS_UMAMI_SRC") or ""
+    website_id = os.environ.get("ATLAS_UMAMI_WEBSITE_ID") or ""
+    if not (src.startswith("https://") and website_id):
+        return None
+    return Analytics(src=src, website_id=website_id)
 
 
 def _llm() -> LLM | None:

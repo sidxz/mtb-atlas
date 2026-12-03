@@ -5,6 +5,7 @@
  */
 
 import { AboutPage, SiteFooter, SiteNotice } from "./About";
+import { loadAnalytics } from "./analytics";
 import { FilterRail } from "./FilterRail";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, BASE, type Me, type Meta, type TargetDetail, type TargetSummary } from "./api";
@@ -488,6 +489,7 @@ export function App() {
     Promise.all([api.meta(), api.targets({ limit: 5000, sort: "start" })])
       .then(([m, page]) => {
         setMeta(m);
+        loadAnalytics(m);
         setAll(page.items);
       })
       .catch((e: unknown) => setError(String(e)));
@@ -999,7 +1001,7 @@ export function App() {
         />
       )}
       <SiteFooter meta={meta} />
-      <SiteNotice />
+      {meta && <SiteNotice meta={meta} />}
     </div>
   );
 }

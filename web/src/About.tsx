@@ -5,11 +5,11 @@
  */
 import { useState } from "react";
 import { Link } from "react-router";
+import { noticeKey, noticeText } from "./analytics";
 import type { Meta } from "./api";
 import { questionDestination } from "./askAccess";
 
 const REPO = "https://github.com/sidxz/mtb-atlas";
-const NOTICE_KEY = "atlas.notice.v1";
 
 /** The citations the sources ask for, verbatim from docs/data-sources.md. */
 const CITATIONS: { source: string; cite: string; doi: string }[] = [
@@ -77,6 +77,7 @@ function Privacy({ meta }: { meta: Meta | null }) {
         </tbody>
       </table>
       <p>The atlas does not use analytics or advertising cookies. Signing out removes the session cookie. You can remove saved preferences through your browser’s site-data settings.</p>
+      {meta?.site.analytics && <p>Usage data is collected with Umami, which sets no cookies and does not store your name or IP address.</p>}
       <h3>Questions and sign-in</h3>
       <ul>
         <li><strong>Ask the atlas:</strong> when you submit a question, its text and the data retrieved to answer it are sent to {questionDestination(meta)}{meta?.site.llm ? <> (model: <code>{meta.site.llm.model}</code>)</> : null}. The atlas application does not save question text or answers in its usage records or application logs. The model service’s own data-handling terms apply to what it receives.</li>
@@ -130,19 +131,20 @@ export function SiteFooter({ meta }: { meta: Meta | null }) {
   );
 }
 
-function dismissed(): boolean {
-  try { return localStorage.getItem(NOTICE_KEY) === "1"; } catch { return false; }
+function dismissed(key: string): boolean {
+  try { return localStorage.getItem(key) === "1"; } catch { return false; }
 }
 
 /** Information, not a consent gate: the site behaves the same either way. */
-export function SiteNotice() {
-  const [hidden, setHidden] = useState(dismissed);
+export function SiteNotice({ meta }: { meta: Meta }) {
+  const key = noticeKey(meta);
+  const [hidden, setHidden] = useState(() => dismissed(key));
   if (hidden) return null;
   return (
     <div className="sitenotice" role="note">
-      <span>Questions you submit are sent to LLM services.</span>
+      <span>{noticeText(meta)}</span>
       <Link to="/about/privacy">Privacy &amp; cookies</Link>
-      <button type="button" className="iconbtn" onClick={() => { try { localStorage.setItem(NOTICE_KEY, "1"); } catch { /* blocked: it just comes back */ } setHidden(true); }}>Dismiss</button>
+      <button type="button" className="iconbtn" onClick={() => { try { localStorage.setItem(key, "1"); } catch { /* blocked: it just comes back */ } setHidden(true); }}>Dismiss</button>
     </div>
   );
 }
